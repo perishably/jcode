@@ -27,6 +27,10 @@ mod patch;
 mod read;
 pub mod selfdev;
 pub(crate) mod serde_coerce;
+#[cfg(feature = "skynet-gis")]
+mod skynet_scan;
+#[cfg(feature = "skynet-gis")]
+mod skynet_seeds;
 mod session_search;
 mod side_panel;
 mod skill;
@@ -244,6 +248,21 @@ impl Registry {
             Self::insert_tool_timed(&mut m, &mut timings, "gmail", gmail::GmailTool::new);
             Self::insert_tool_timed(&mut m, &mut timings, "schedule", ambient::ScheduleTool::new);
             Self::insert_tool_timed(&mut m, &mut timings, "selfdev", selfdev::SelfDevTool::new);
+            #[cfg(feature = "skynet-gis")]
+            {
+                Self::insert_tool_timed(
+                    &mut m,
+                    &mut timings,
+                    "skynet_scan_source",
+                    skynet_scan::SkynetScanTool::new,
+                );
+                Self::insert_tool_timed(
+                    &mut m,
+                    &mut timings,
+                    "skynet_generate_seeds",
+                    skynet_seeds::SkynetSeedsTool::new,
+                );
+            }
             let nonzero: Vec<String> = timings
                 .iter()
                 .filter(|(_, ms)| *ms > 0)

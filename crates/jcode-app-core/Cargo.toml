@@ -123,6 +123,7 @@ jcode-task-types = { path = "../jcode-task-types" }
 jcode-tool-core = { path = "../jcode-tool-core" }
 jcode-tool-types = { path = "../jcode-tool-types" }
 jcode-side-panel-types = { path = "../jcode-side-panel-types" }
+jcode-skynet-gis = { path = "../jcode-skynet-gis", optional = true }
 
 # Archive extraction (for auto-update)
 flate2 = "1"
@@ -140,6 +141,9 @@ jemalloc-prof = ["jcode-base/jemalloc-prof"]
 embeddings = ["jcode-base/embeddings"]
 # PDF text extraction lives in this crate (tool/read.rs).
 pdf = ["dep:jcode-pdf"]
+# Skynet GIS Hub: high-performance source intel, seed generation, and Empire
+# hunting tools. Optional because it pulls in additional filesystem/scan deps.
+skynet-gis = ["dep:jcode-skynet-gis"]
 # Compiles this crate's test-only helpers/accessors (e.g. the
 # ExternalAuthReviewCandidate read accessors) as `pub` and forwards
 # jcode-base's `test-support` so downstream crates' test targets can reach the
