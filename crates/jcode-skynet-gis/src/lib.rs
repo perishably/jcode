@@ -20,6 +20,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 pub mod crash_preservation;
+pub mod modules;
 pub mod seeds;
 
 /// Top-level configurable hub.
@@ -154,6 +155,20 @@ impl SkynetGisHub {
         tags.extend_from_slice(extra_tags);
         let preserver = crash_preservation::CrashPreserver::new(self.config.empire.preservation.clone());
         preserver.preserve(&tags).await
+    }
+
+    /// Run a named GIS module against a target.
+    pub fn run_module(&self, name: &str, target: &str) -> Result<modules::ModuleOutput> {
+        let registry = modules::ModuleRegistry::new();
+        let ctx = modules::ModuleContext { config: &self.config };
+        registry.run(name, target, &ctx)
+    }
+
+    /// Run every GIS module against a target.
+    pub fn run_all_modules(&self, target: &str) -> Vec<Result<modules::ModuleOutput>> {
+        let registry = modules::ModuleRegistry::new();
+        let ctx = modules::ModuleContext { config: &self.config };
+        registry.run_all(target, &ctx)
     }
 
     /// High level: fast recursive source intelligence scan.
@@ -475,5 +490,46 @@ mod tests {
         assert_eq!(hits.len(), 2, "expected two hits, got {:?}", hits);
         assert!(hits.iter().any(|h| h.path.file_stem().unwrap() == "mojo_binding"));
         assert!(hits.iter().any(|h| h.path.file_stem().unwrap() == "some_service"));
+    }
+
+    #[tokio::test]
+    async fn scan_real_chromium_mojo_gpu() {
+        // Integration smoke test against actual Chromium source trees on this
+        // machine. Skipped if the directories do not exist.
+        let chromium = std::path::PathBuf::from("L:\\chromium\\src");
+        if !chromium.exists() {
+            return;
+        }
+        let mojo = chromium.join("mojo");
+        let gpu = chromium.join("gpu");
+        if !mojo.exists() || !gpu.exists() {
+            return;
+        }
+
+        let cfg = GisHubConfig {
+            source_roots: vec![mojo, gpu],
+            parallelism: 8,
+            seed_generation: false,
+            modules: vec![],
+            scanner: ScannerConfig::default(),
+            empire: EmpireConfig {
+                primary_targets: vec!["mojo".into(), "gpu".into()],
+                preserve_crashes: false,
+                preservation: crash_preservation::PreservationConfig::default(),
+            },
+        };
+        let hub = SkynetGisHub::from_config(cfg);
+        let hits = hub.scan_source_intel(None).await.unwrap();
+
+        assert!(
+            !hits.is_empty(),
+            "expected hits in chromium mojo/gpu trees"
+        );
+        // The most relevant hits should be ranked first.
+        assert!(hits[0].score > 0.0);
+        assert!(
+            hits.iter().any(|h| h.path.to_string_lossy().contains("mojo")),
+            "expected at least one mojo path"
+        );
     }
 }
