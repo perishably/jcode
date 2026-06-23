@@ -64,7 +64,11 @@ git push -u $GitHubUser $Branch
 
 # Helper to open a PR if it doesn't already exist.
 function Open-Pr($Title, $Body) {
-    $existing = gh pr list --repo $Upstream --head "$GitHubUser`:$Branch" --json title --jq ".[] | select(.title == `"$Title`") | .title"
+    $existing = $false
+    try {
+        $prs = gh pr list --repo $Upstream --author $GitHubUser --json title 2>&1 | ConvertFrom-Json
+        $existing = $prs | Where-Object { $_.title -eq $Title }
+    } catch {}
     if ($existing) {
         Write-Host "PR already exists: $Title" -ForegroundColor Yellow
         return
@@ -72,7 +76,7 @@ function Open-Pr($Title, $Body) {
     Write-Host "Opening PR: $Title" -ForegroundColor Cyan
     $temp = New-TemporaryFile
     $Body | Out-File -FilePath $temp -Encoding utf8
-    gh pr create --repo $Upstream --base master --head "$GitHubUser`:$Branch" --title $Title --body-file $temp
+    gh pr create --repo $Upstream --base master --head "$GitHubUser`:$Branch" --title "$Title" --body-file $temp
     Remove-Item $temp
 }
 
