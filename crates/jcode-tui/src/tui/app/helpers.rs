@@ -12,6 +12,18 @@ type AmbientInfoCacheEntry = (std::time::Instant, bool, Option<AmbientWidgetData
 
 static AMBIENT_INFO_CACHE: Mutex<Option<AmbientInfoCacheEntry>> = Mutex::new(None);
 
+/// Returns an `Instant` that is `backdate` earlier than now, or `Instant::now()`
+/// if the monotonic clock is too close to its origin to subtract safely.
+///
+/// This avoids the `overflow when subtracting duration from instant` panic that
+/// can occur on Windows when the system has just booted and `Instant::now()` is
+/// smaller than the backdated duration.
+fn stale_instant(backdate: Duration) -> std::time::Instant {
+    std::time::Instant::now()
+        .checked_sub(backdate)
+        .unwrap_or_else(std::time::Instant::now)
+}
+
 /// Stale-while-revalidate cache for the git status widget. Module-level so the
 /// app can force a refresh the moment it mutates the repo (commit, shell, file
 /// edits) instead of waiting out the TTL with a stale branch/dirty count.
@@ -38,7 +50,7 @@ pub(crate) fn invalidate_git_info_cache() {
         // Backdate the timestamp past the TTL so the next `gather_git_info`
         // treats the entry as expired and spawns a refresh, while still
         // returning the last-known value (no flicker to empty).
-        *ts = std::time::Instant::now() - Duration::from_secs(3600);
+        *ts = stale_instant(Duration::from_secs(3600));
         *refreshing = false;
     }
 }
@@ -51,7 +63,7 @@ pub(crate) fn invalidate_todos_cache(session_id: &str) {
     if let Ok(mut cache) = TODOS_CACHE.lock()
         && let Some((ts, _todos, refreshing)) = cache.get_mut(session_id)
     {
-        *ts = std::time::Instant::now() - Duration::from_secs(3600);
+        *ts = stale_instant(Duration::from_secs(3600));
         *refreshing = false;
     }
 }
@@ -65,7 +77,7 @@ pub(crate) fn invalidate_ambient_info_cache() {
     if let Ok(mut guard) = AMBIENT_INFO_CACHE.lock()
         && let Some((ts, _enabled, _cached, refreshing)) = guard.as_mut()
     {
-        *ts = std::time::Instant::now() - Duration::from_secs(3600);
+        *ts = stale_instant(Duration::from_secs(3600));
         *refreshing = false;
     }
 }
@@ -1032,7 +1044,7 @@ pub(super) fn gather_git_info() -> Option<GitInfo> {
             return stale;
         }
 
-        *guard = Some((Instant::now() - TTL - Duration::from_secs(1), None, true));
+        *guard = Some((stale_instant(TTL + Duration::from_secs(1)), None, true));
         std::thread::spawn(|| {
             let result = gather_git_info_inner();
             if let Ok(mut guard) = GIT_INFO_CACHE.lock() {
@@ -1076,7 +1088,7 @@ pub(super) fn gather_todos_for_session(session_id: Option<&str>) -> Vec<TodoItem
         cache.insert(
             session_id.clone(),
             (
-                Instant::now() - TTL - Duration::from_secs(1),
+                stale_instant(TTL + Duration::from_secs(1)),
                 Vec::new(),
                 true,
             ),
@@ -1146,7 +1158,7 @@ pub(super) fn gather_memory_info(memory_enabled: bool) -> Option<MemoryInfo> {
             return stale;
         }
 
-        *guard = Some((Instant::now() - TTL - Duration::from_secs(1), None, true));
+        *guard = Some((stale_instant(TTL + Duration::from_secs(1)), None, true));
         std::thread::spawn(|| {
             let result = gather_memory_info_inner();
             if let Ok(mut guard) = CACHE.lock() {
@@ -1271,7 +1283,7 @@ pub(super) fn gather_ambient_info(ambient_enabled: bool) -> Option<AmbientWidget
         }
 
         *guard = Some((
-            Instant::now() - TTL - Duration::from_secs(1),
+            stale_instant(TTL + Duration::from_secs(1)),
             ambient_enabled,
             None,
             true,
@@ -1478,4 +1490,20 @@ fn gather_git_info_inner() -> Option<GitInfo> {
         behind,
         dirty_files,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stale_instant;
+    use std::time::Duration;
+
+    #[test]
+    fn stale_instant_does_not_panic_on_fresh_monotonic_clock() {
+        // On Windows the monotonic clock baseline can be smaller than the
+        // backdated duration after a fresh boot, so raw `Instant::now() -
+        // Duration::from_secs(...)` panics. stale_instant must never panic.
+        let now = std::time::Instant::now();
+        let stale = stale_instant(Duration::from_secs(3600));
+        assert!(stale <= now);
+    }
 }
