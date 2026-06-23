@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
+pub mod crash_preservation;
 pub mod seeds;
 
 /// Top-level configurable hub.
@@ -61,6 +62,10 @@ pub struct EmpireConfig {
     /// Preserve crash data for later analysis (Hyper-V safe)
     #[serde(default)]
     pub preserve_crashes: bool,
+
+    /// Crash preservation tuning.
+    #[serde(default)]
+    pub preservation: crash_preservation::PreservationConfig,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -141,6 +146,14 @@ impl SkynetGisHub {
 
     pub fn config(&self) -> &GisHubConfig {
         &self.config
+    }
+
+    /// Preserve crash artifacts found in configured scan directories.
+    pub async fn preserve_crashes(&self, extra_tags: &[String]) -> Result<crash_preservation::PreservationReport> {
+        let mut tags = self.config.empire.primary_targets.clone();
+        tags.extend_from_slice(extra_tags);
+        let preserver = crash_preservation::CrashPreserver::new(self.config.empire.preservation.clone());
+        preserver.preserve(&tags).await
     }
 
     /// High level: fast recursive source intelligence scan.
@@ -419,6 +432,7 @@ mod tests {
             empire: EmpireConfig {
                 primary_targets: vec!["mojo".into(), "gpu".into()],
                 preserve_crashes: true,
+                preservation: crash_preservation::PreservationConfig::default(),
             },
         };
         let toml = toml::to_string(&cfg).unwrap();
@@ -452,6 +466,7 @@ mod tests {
             empire: EmpireConfig {
                 primary_targets: vec!["mojo".into(), "sandbox".into()],
                 preserve_crashes: false,
+                preservation: crash_preservation::PreservationConfig::default(),
             },
         };
         let hub = SkynetGisHub::from_config(cfg);

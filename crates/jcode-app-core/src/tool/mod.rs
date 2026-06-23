@@ -28,6 +28,8 @@ mod read;
 pub mod selfdev;
 pub(crate) mod serde_coerce;
 #[cfg(feature = "skynet-gis")]
+mod skynet_preserve;
+#[cfg(feature = "skynet-gis")]
 mod skynet_scan;
 #[cfg(feature = "skynet-gis")]
 mod skynet_seeds;
@@ -261,6 +263,12 @@ impl Registry {
                     &mut timings,
                     "skynet_generate_seeds",
                     skynet_seeds::SkynetSeedsTool::new,
+                );
+                Self::insert_tool_timed(
+                    &mut m,
+                    &mut timings,
+                    "skynet_preserve_crashes",
+                    skynet_preserve::SkynetPreserveTool::new,
                 );
             }
             let nonzero: Vec<String> = timings
