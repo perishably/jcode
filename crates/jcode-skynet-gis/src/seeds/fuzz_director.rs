@@ -47,12 +47,8 @@ fn boundary_integer_seed(idx: usize, target: &str) -> Seed {
     for v in interesting {
         bytes.extend_from_slice(&v.to_le_bytes());
     }
-    Seed::new(
-        bytes,
-        format!("director_boundary_int_{}", idx),
-        target,
-    )
-    .with_tags(vec!["boundary".into(), "integer".into()])
+    Seed::new(bytes, format!("director_boundary_int_{}", idx), target)
+        .with_tags(vec!["boundary".into(), "integer".into()])
 }
 
 fn interesting_string_seed(idx: usize, target: &str) -> Seed {
@@ -80,12 +76,8 @@ fn null_terminated_seed(idx: usize, target: &str) -> Seed {
     let mut bytes = vec![0u8; idx % 64 + 4];
     let pos = idx % bytes.len();
     bytes[pos] = b'X';
-    Seed::new(
-        bytes,
-        format!("director_nullterm_{}", idx),
-        target,
-    )
-    .with_tags(vec!["null".into(), "termination".into()])
+    Seed::new(bytes, format!("director_nullterm_{}", idx), target)
+        .with_tags(vec!["null".into(), "termination".into()])
 }
 
 fn trust_flag_variant(idx: usize, target: &str, trusted: bool) -> Seed {
@@ -105,7 +97,11 @@ fn trust_flag_variant(idx: usize, target: &str, trusted: bool) -> Seed {
     .with_tags(vec![
         "trust".into(),
         "boundary".into(),
-        if trusted { "trusted".into() } else { "untrusted".into() },
+        if trusted {
+            "trusted".into()
+        } else {
+            "untrusted".into()
+        },
     ])
 }
 
@@ -116,10 +112,6 @@ fn mixed_payload_seed(idx: usize, target: &str) -> Seed {
     bytes.extend_from_slice(&[0x00; 8]);
     bytes.extend_from_slice(target.as_bytes());
     bytes.extend_from_slice(&0xDEAD_BEEFu32.to_le_bytes());
-    Seed::new(
-        bytes,
-        format!("director_mixed_{}", idx),
-        target,
-    )
-    .with_tags(vec!["mixed".into(), "directed".into()])
+    Seed::new(bytes, format!("director_mixed_{}", idx), target)
+        .with_tags(vec!["mixed".into(), "directed".into()])
 }

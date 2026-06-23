@@ -167,9 +167,7 @@ impl McpServer {
             },
             McpToolDef {
                 name: "skynet_generate_seeds".to_string(),
-                description: Some(
-                    "Generate directed fuzzer seeds for a target.".to_string(),
-                ),
+                description: Some("Generate directed fuzzer seeds for a target.".to_string()),
                 input_schema: json!({
                     "type": "object",
                     "properties": {
@@ -224,11 +222,17 @@ impl McpServer {
                 message: "missing tool name".to_string(),
                 data: None,
             })?;
-        let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+        let args = params
+            .get("arguments")
+            .cloned()
+            .unwrap_or_else(|| json!({}));
 
         match name {
             "skynet_scan_source" => {
-                let target = args.get("target").and_then(|v| v.as_str()).map(|s| s.to_string());
+                let target = args
+                    .get("target")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string());
                 let top_k = args
                     .get("top_k")
                     .and_then(|v| v.as_u64())
@@ -300,15 +304,15 @@ impl McpServer {
                             .collect()
                     })
                     .unwrap_or_default();
-                let report = self
-                    .hub
-                    .preserve_crashes(&extra_tags)
-                    .await
-                    .map_err(|e| JsonRpcError {
-                        code: -32000,
-                        message: format!("preserve failed: {e}"),
-                        data: None,
-                    })?;
+                let report =
+                    self.hub
+                        .preserve_crashes(&extra_tags)
+                        .await
+                        .map_err(|e| JsonRpcError {
+                            code: -32000,
+                            message: format!("preserve failed: {e}"),
+                            data: None,
+                        })?;
                 let summary = json!({
                     "archive_dir": report.archive_dir,
                     "preserved_count": report.preserved.len(),

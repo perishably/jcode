@@ -63,12 +63,7 @@ fn default_crash_globs() -> Vec<String> {
 }
 
 fn default_crash_extensions() -> Vec<String> {
-    vec![
-        "dmp".into(),
-        "mdmp".into(),
-        "core".into(),
-        "crash".into(),
-    ]
+    vec!["dmp".into(), "mdmp".into(), "core".into(), "crash".into()]
 }
 
 fn default_max_file_size() -> u64 {
@@ -113,17 +108,10 @@ impl CrashPreserver {
         let mut preserved = Vec::with_capacity(artifacts.len());
 
         for artifact in artifacts {
-            match self
-                .preserve_one(&artifact, &archive_dir, tags)
-                .await
-            {
+            match self.preserve_one(&artifact, &archive_dir, tags).await {
                 Ok(p) => preserved.push(p),
                 Err(err) => {
-                    tracing::warn!(
-                        "failed to preserve {}: {}",
-                        artifact.display(),
-                        err
-                    );
+                    tracing::warn!("failed to preserve {}: {}", artifact.display(), err);
                 }
             }
         }
@@ -194,8 +182,8 @@ impl CrashPreserver {
             }
 
             let is_match = Self::is_crash_artifact(&path, &glob_set, &ext_set);
-            let is_adjacent_log = config.include_adjacent_logs
-                && Self::is_adjacent_log(&path, dir, &glob_set);
+            let is_adjacent_log =
+                config.include_adjacent_logs && Self::is_adjacent_log(&path, dir, &glob_set);
 
             if is_match || is_adjacent_log {
                 out.push(path);
@@ -217,10 +205,10 @@ impl CrashPreserver {
         if glob_set.iter().any(|p| p.matches(&name)) {
             return true;
         }
-        if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-            if ext_set.contains(&ext.to_lowercase()) {
-                return true;
-            }
+        if let Some(ext) = path.extension().and_then(|e| e.to_str())
+            && ext_set.contains(&ext.to_lowercase())
+        {
+            return true;
         }
         false
     }

@@ -21,8 +21,14 @@ impl GisModule for HuntCoordinatorModule {
             "mojo" => vec!["//mojo", "//services", "//content/public"],
             "gpu" => vec!["//gpu", "//ui/gl", "//content/browser/gpu"],
             "sandbox" => vec!["//sandbox", "//content/browser/sandbox"],
-            "indexeddb" => vec!["//content/browser/indexed_db", "//third_party/blink/renderer/modules/indexeddb"],
-            "fsa" | "file_system_access" => vec!["//third_party/blink/renderer/modules/filesystem", "//storage/browser/file_system"],
+            "indexeddb" => vec![
+                "//content/browser/indexed_db",
+                "//third_party/blink/renderer/modules/indexeddb",
+            ],
+            "fsa" | "file_system_access" => vec![
+                "//third_party/blink/renderer/modules/filesystem",
+                "//storage/browser/file_system",
+            ],
             _ => vec!["//chrome", "//content", "//components"],
         };
 
@@ -43,7 +49,12 @@ impl GisModule for HuntCoordinatorModule {
 
         let mut artifacts = Vec::new();
         artifacts.extend(source_hints.iter().map(|s| s.to_string()));
-        artifacts.extend(ctx.config.source_roots.iter().map(|p| p.to_string_lossy().to_string()));
+        artifacts.extend(
+            ctx.config
+                .source_roots
+                .iter()
+                .map(|p| p.to_string_lossy().to_string()),
+        );
 
         Ok(ModuleOutput {
             module: self.name().to_string(),

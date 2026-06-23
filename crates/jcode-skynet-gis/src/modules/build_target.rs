@@ -39,10 +39,7 @@ impl GisModule for BuildTargetModule {
                 ],
             ),
             "sandbox" => (
-                vec![
-                    "sandbox:sandbox",
-                    "content/browser/sandbox:sandbox_tests",
-                ],
+                vec!["sandbox:sandbox", "content/browser/sandbox:sandbox_tests"],
                 vec!["is_debug=false", "symbol_level=1", "use_goma=false"],
             ),
             "indexeddb" => (
@@ -66,7 +63,10 @@ impl GisModule for BuildTargetModule {
         };
 
         let mut artifacts = Vec::new();
-        artifacts.push(format!("gn gen out/{target} --args='{}'", gn_args.join(" ")));
+        artifacts.push(format!(
+            "gn gen out/{target} --args='{}'",
+            gn_args.join(" ")
+        ));
         for label in &ninja_labels {
             artifacts.push(format!("autoninja -C out/{target} {label}"));
         }

@@ -27,6 +27,9 @@ mod patch;
 mod read;
 pub mod selfdev;
 pub(crate) mod serde_coerce;
+mod session_search;
+mod side_panel;
+mod skill;
 #[cfg(feature = "skynet-gis")]
 mod skynet_preserve;
 #[cfg(feature = "skynet-gis")]
@@ -37,9 +40,6 @@ mod skynet_scan;
 mod skynet_seeds;
 #[cfg(feature = "skynet-gis")]
 mod skynet_status;
-mod session_search;
-mod side_panel;
-mod skill;
 mod task;
 mod todo;
 mod webfetch;

@@ -150,24 +150,32 @@ impl SkynetGisHub {
     }
 
     /// Preserve crash artifacts found in configured scan directories.
-    pub async fn preserve_crashes(&self, extra_tags: &[String]) -> Result<crash_preservation::PreservationReport> {
+    pub async fn preserve_crashes(
+        &self,
+        extra_tags: &[String],
+    ) -> Result<crash_preservation::PreservationReport> {
         let mut tags = self.config.empire.primary_targets.clone();
         tags.extend_from_slice(extra_tags);
-        let preserver = crash_preservation::CrashPreserver::new(self.config.empire.preservation.clone());
+        let preserver =
+            crash_preservation::CrashPreserver::new(self.config.empire.preservation.clone());
         preserver.preserve(&tags).await
     }
 
     /// Run a named GIS module against a target.
     pub fn run_module(&self, name: &str, target: &str) -> Result<modules::ModuleOutput> {
         let registry = modules::ModuleRegistry::new();
-        let ctx = modules::ModuleContext { config: &self.config };
+        let ctx = modules::ModuleContext {
+            config: &self.config,
+        };
         registry.run(name, target, &ctx)
     }
 
     /// Run every GIS module against a target.
     pub fn run_all_modules(&self, target: &str) -> Vec<Result<modules::ModuleOutput>> {
         let registry = modules::ModuleRegistry::new();
-        let ctx = modules::ModuleContext { config: &self.config };
+        let ctx = modules::ModuleContext {
+            config: &self.config,
+        };
         registry.run_all(target, &ctx)
     }
 
@@ -488,8 +496,14 @@ mod tests {
         let hits = hub.scan_source_intel(None).await.unwrap();
 
         assert_eq!(hits.len(), 2, "expected two hits, got {:?}", hits);
-        assert!(hits.iter().any(|h| h.path.file_stem().unwrap() == "mojo_binding"));
-        assert!(hits.iter().any(|h| h.path.file_stem().unwrap() == "some_service"));
+        assert!(
+            hits.iter()
+                .any(|h| h.path.file_stem().unwrap() == "mojo_binding")
+        );
+        assert!(
+            hits.iter()
+                .any(|h| h.path.file_stem().unwrap() == "some_service")
+        );
     }
 
     #[tokio::test]
@@ -521,14 +535,12 @@ mod tests {
         let hub = SkynetGisHub::from_config(cfg);
         let hits = hub.scan_source_intel(None).await.unwrap();
 
-        assert!(
-            !hits.is_empty(),
-            "expected hits in chromium mojo/gpu trees"
-        );
+        assert!(!hits.is_empty(), "expected hits in chromium mojo/gpu trees");
         // The most relevant hits should be ranked first.
         assert!(hits[0].score > 0.0);
         assert!(
-            hits.iter().any(|h| h.path.to_string_lossy().contains("mojo")),
+            hits.iter()
+                .any(|h| h.path.to_string_lossy().contains("mojo")),
             "expected at least one mojo path"
         );
     }

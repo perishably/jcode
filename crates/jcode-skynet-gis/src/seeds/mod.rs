@@ -53,12 +53,7 @@ impl SeedEngine {
             .insert(generator.name().to_string(), generator);
     }
 
-    pub fn generate(
-        &self,
-        module: &str,
-        target: &str,
-        count: usize,
-    ) -> Result<Vec<Seed>> {
+    pub fn generate(&self, module: &str, target: &str, count: usize) -> Result<Vec<Seed>> {
         let generator = self
             .generators
             .get(module)

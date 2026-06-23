@@ -143,8 +143,7 @@ fn load_config() -> Result<GisHubConfig> {
     if let Some(path) = config_path {
         let text = std::fs::read_to_string(&path)
             .with_context(|| format!("reading {}", path.display()))?;
-        return toml::from_str(&text)
-            .with_context(|| format!("parsing {}", path.display()));
+        return toml::from_str(&text).with_context(|| format!("parsing {}", path.display()));
     }
 
     Ok(GisHubConfig {

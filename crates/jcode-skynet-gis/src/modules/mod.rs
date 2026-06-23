@@ -57,12 +57,7 @@ impl ModuleRegistry {
         self.modules.insert(module.name().to_string(), module);
     }
 
-    pub fn run(
-        &self,
-        name: &str,
-        target: &str,
-        ctx: &ModuleContext,
-    ) -> Result<ModuleOutput> {
+    pub fn run(&self, name: &str, target: &str, ctx: &ModuleContext) -> Result<ModuleOutput> {
         let module = self
             .modules
             .get(name)
@@ -71,10 +66,7 @@ impl ModuleRegistry {
     }
 
     pub fn run_all(&self, target: &str, ctx: &ModuleContext) -> Vec<Result<ModuleOutput>> {
-        self.modules
-            .values()
-            .map(|m| m.run(target, ctx))
-            .collect()
+        self.modules.values().map(|m| m.run(target, ctx)).collect()
     }
 
     pub fn available(&self) -> Vec<String> {
