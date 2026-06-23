@@ -3468,6 +3468,7 @@ dependencies = [
  "jcode-session-types",
  "jcode-setup-hints",
  "jcode-side-panel-types",
+ "jcode-skynet-gis",
  "jcode-storage",
  "jcode-swarm-core",
  "jcode-task-types",
@@ -4005,6 +4006,22 @@ name = "jcode-side-panel-types"
 version = "0.1.0"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "jcode-skynet-gis"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "jcode-base",
+ "jcode-tool-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml",
+ "tracing",
+ "walkdir",
 ]
 
 [[package]]
@@ -7802,6 +7819,7 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
+ "parking_lot",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2 0.6.1",

@@ -74,6 +74,7 @@ members = [
     "crates/jcode-tui-workspace",
     "crates/jcode-desktop",
     "crates/jcode-render-core",
+    "crates/jcode-skynet-gis",
 ]
 
 [lib]
@@ -275,6 +276,7 @@ jemalloc-prof = [
 embeddings = ["dep:jcode-embedding", "jcode-tui/embeddings"]
 mmdr-size-api = ["jcode-tui/mmdr-size-api"]
 pdf = ["dep:jcode-pdf", "jcode-tui/pdf"]
+skynet-gis = ["jcode-tui/skynet-gis"]
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }
