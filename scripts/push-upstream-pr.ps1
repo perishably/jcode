@@ -25,15 +25,23 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 }
 
 # Check gh auth.
-gh auth status *> $null
-if ($LASTEXITCODE -ne 0) {
+$authOk = $false
+try {
+    $null = gh auth token 2>&1
+    $authOk = ($LASTEXITCODE -eq 0)
+} catch {}
+if (-not $authOk) {
     Write-Host "Run 'gh auth login' first." -ForegroundColor Red
     exit 1
 }
 
 # Ensure fork exists.
-gh repo view $Fork *> $null
-if ($LASTEXITCODE -ne 0) {
+$forkExists = $false
+try {
+    $null = gh repo view $Fork 2>&1
+    $forkExists = ($LASTEXITCODE -eq 0)
+} catch {}
+if (-not $forkExists) {
     Write-Host "Creating fork $Fork..." -ForegroundColor Cyan
     gh repo fork $Upstream --clone=false
     Start-Sleep -Seconds 2
