@@ -82,6 +82,11 @@ impl ModuleRegistry {
     }
 }
 
+/// Return the names of all built-in modules shipped with the crate.
+pub fn builtin_module_names() -> Vec<String> {
+    ModuleRegistry::new().available()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

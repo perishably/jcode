@@ -30,9 +30,13 @@ pub(crate) mod serde_coerce;
 #[cfg(feature = "skynet-gis")]
 mod skynet_preserve;
 #[cfg(feature = "skynet-gis")]
+mod skynet_run_module;
+#[cfg(feature = "skynet-gis")]
 mod skynet_scan;
 #[cfg(feature = "skynet-gis")]
 mod skynet_seeds;
+#[cfg(feature = "skynet-gis")]
+mod skynet_status;
 mod session_search;
 mod side_panel;
 mod skill;
@@ -269,6 +273,18 @@ impl Registry {
                     &mut timings,
                     "skynet_preserve_crashes",
                     skynet_preserve::SkynetPreserveTool::new,
+                );
+                Self::insert_tool_timed(
+                    &mut m,
+                    &mut timings,
+                    "skynet_status",
+                    skynet_status::SkynetStatusTool::new,
+                );
+                Self::insert_tool_timed(
+                    &mut m,
+                    &mut timings,
+                    "skynet_run_module",
+                    skynet_run_module::SkynetRunModuleTool::new,
                 );
             }
             let nonzero: Vec<String> = timings
